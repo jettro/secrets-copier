@@ -9,6 +9,7 @@ authors = [
 requires-python = ">=3.12"
 dependencies = [
     "typer>=0.12",
+    "click>=8.0",
     "cryptography>=42",
     "prompt-toolkit>=3.0",
     "pyperclip>=1.8",

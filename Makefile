@@ -1,31 +1,31 @@
-.PHONY: install search add get lock list delete
+.PHONY: help install search add get lock list delete
 
-install:
+.DEFAULT_GOAL := help
+
+# Show this help message
+help:
+	@echo "Usage: make <target>"
+	@echo ""
+	@echo "Targets:"
+	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-12s\033[0m %s\n", $$1, $$2}'
+
+install: ## Install dependencies with uv
 	uv sync
 
-# Interactive fuzzy search
-search:
+search: ## Interactive fuzzy search
 	uv run secrets search
 
-# Usage: make add TYPE=password NAME=root-local
-add:
-	uv run secrets add $(TYPE) $(NAME)
+add: ## Add an entry: make add ARGS="password root-local [value]"
+	uv run secrets add $(ARGS)
 
-# Usage: make get TYPE=password NAME=root-local
-get:
-	uv run secrets get $(TYPE) $(NAME)
+get: ## Get an entry: make get ARGS="password root-local"
+	uv run secrets get $(ARGS)
 
-# List all entries (or filter: make list TYPE=password)
-list:
-	@if [ -n "$(TYPE)" ]; then \
-		uv run secrets list --type $(TYPE); \
-	else \
-		uv run secrets list; \
-	fi
+list: ## List all entries (or filter: make list ARGS="--type password")
+	uv run secrets list $(ARGS)
 
-# Usage: make delete NAME=root-local
-delete:
-	uv run secrets delete $(NAME)
+delete: ## Delete an entry: make delete ARGS="root-local"
+	uv run secrets delete $(ARGS)
 
-lock:
+lock: ## Lock the secrets store
 	uv run secrets lock

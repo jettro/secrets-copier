@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from typing import Annotated, Optional
 
+import click
 import typer
 from rich.console import Console
 from rich.table import Table
@@ -74,12 +75,19 @@ def add(
     key = _unlock()
 
     if value is None:
-        hide = entry_type == "password"
-        value = typer.prompt(
-            f"Enter {entry_type} value",
-            hide_input=hide,
-            confirmation_prompt=hide,
-        )
+        if entry_type == "note":
+            value = click.edit("")
+            if not value or not value.strip():
+                err_console.print("[red]Aborted: empty note.[/red]")
+                raise typer.Exit(1)
+            value = value.strip()
+        else:
+            hide = entry_type == "password"
+            value = typer.prompt(
+                f"Enter {entry_type} value",
+                hide_input=hide,
+                confirmation_prompt=hide,
+            )
 
     store.add_entry(key, name, entry_type, value, notes)
     console.print(f"[green]Added[/green] [{entry_type}] [bold]{name}[/bold]")

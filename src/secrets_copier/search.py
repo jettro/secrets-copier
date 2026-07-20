@@ -13,7 +13,7 @@ from .store import search_entries
 
 STYLE = Style.from_dict({
     "title":    "bold cyan",
-    "selected": "reverse bold",
+    "selected": "bold cyan",
     "item":     "",
     "type":     "ansigreen",
     "hint":     "ansigray italic",
