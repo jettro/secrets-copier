@@ -94,6 +94,45 @@ def add(
 
 
 @app.command()
+def update(
+    entry_type: Annotated[str, typer.Argument(help="Type: password | url | note")],
+    name: Annotated[str, typer.Argument(help="Entry name")],
+    value: Annotated[Optional[str], typer.Argument(help="New value (optional)")] = None,
+    notes: Annotated[Optional[str], typer.Option("--notes", "-n", help="Replace notes")] = None,
+) -> None:
+    """Update an entry. Passwords are replaced; urls/notes open in an editor."""
+    _type_arg(entry_type)
+    key = _unlock()
+
+    entry = store.get_entry(key, name, entry_type)
+    if not entry:
+        err_console.print(f"[red]Not found:[/red] [{entry_type}] {name}")
+        raise typer.Exit(1)
+
+    if value is None:
+        if entry_type == "password":
+            # Passwords are always replaced via a hidden prompt.
+            value = typer.prompt(
+                "Enter new password value",
+                hide_input=True,
+                confirmation_prompt=True,
+            )
+        else:
+            # url / note: edit the existing value in an editor.
+            edited = click.edit(entry["value"])
+            if edited is None:
+                err_console.print("[red]Aborted: no changes.[/red]")
+                raise typer.Exit(1)
+            value = edited.strip()
+            if not value:
+                err_console.print("[red]Aborted: empty value.[/red]")
+                raise typer.Exit(1)
+
+    store.update_entry(key, name, value=value, notes=notes, entry_type=entry_type)
+    console.print(f"[green]Updated[/green] [{entry_type}] [bold]{name}[/bold]")
+
+
+@app.command()
 def get(
     entry_type: Annotated[str, typer.Argument(help="Type: password | url | note")],
     name: Annotated[str, typer.Argument(help="Entry name")],

@@ -107,6 +107,32 @@ def add_entry(key: bytes, name: str, entry_type: str, value: str, notes: str = "
     _write_vault(data, key)
 
 
+def update_entry(
+    key: bytes,
+    name: str,
+    value: str | None = None,
+    notes: str | None = None,
+    entry_type: str | None = None,
+) -> dict | None:
+    """Update an existing entry's value and/or notes.
+
+    Returns the updated entry, or None if no matching entry exists.
+    Preserves the original type and created_at; sets updated_at.
+    """
+    data = _read_vault(key)
+    entry = data.get(name)
+    if not entry or (entry_type is not None and entry["type"] != entry_type):
+        return None
+    if value is not None:
+        entry["value"] = value
+    if notes is not None:
+        entry["notes"] = notes
+    entry["updated_at"] = datetime.now(timezone.utc).isoformat()
+    data[name] = entry
+    _write_vault(data, key)
+    return entry
+
+
 def delete_entry(key: bytes, name: str) -> bool:
     data = _read_vault(key)
     if name in data:

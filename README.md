@@ -30,6 +30,15 @@ secrets get url azure-build             # prints to stdout
 secrets get note aws-account-id
 ```
 
+### Update entries
+```bash
+secrets update password root-local       # prompts for a new password (replace)
+secrets update url azure-build           # opens current value in an editor
+secrets update note aws-account-id       # opens current value in an editor
+secrets update url azure-build https://new-url  # replace value inline
+secrets update url azure-build --notes "updated" # replace notes
+```
+Passwords are always **replaced** via a hidden prompt. URLs and notes open in your `$EDITOR`, pre-filled with the current value.
 ### Interactive search
 ```bash
 secrets search                          # fuzzy search all types
