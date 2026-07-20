@@ -1,0 +1,24 @@
+[project]
+name = "secrets-copier"
+version = "0.1.0"
+description = "Local encrypted secrets manager"
+readme = "README.md"
+authors = [
+    { name = "Jettro Coenradie", email = "jettro@coenradie.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "typer>=0.12",
+    "cryptography>=42",
+    "prompt-toolkit>=3.0",
+    "pyperclip>=1.8",
+    "rich>=13",
+    "tomli>=2.0; python_version < '3.11'",
+]
+
+[project.scripts]
+secrets = "secrets_copier.cli:app"
+
+[build-system]
+requires = ["uv_build>=0.11.28,<0.12.0"]
+build-backend = "uv_build"
